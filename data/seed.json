@@ -1,0 +1,164 @@
+{
+  "theatres": [
+    {
+      "id": "TH-01",
+      "name": "CineWave Downtown Cineplex",
+      "city": "Downtown Metro",
+      "address": "100 Grand Avenue, Downtown",
+      "totalScreens": 4
+    },
+    {
+      "id": "TH-02",
+      "name": "CineWave Grand IMAX & Suites",
+      "city": "Westside",
+      "address": "450 Westside Boulevard",
+      "totalScreens": 6
+    },
+    {
+      "id": "TH-03",
+      "name": "CineWave Bayview Multiplex",
+      "city": "Bayview Harbor",
+      "address": "12 Ocean Drive, Bayview",
+      "totalScreens": 3
+    }
+  ],
+  "movies": [
+    {
+      "id": "MOV-101",
+      "title": "Inception: Beyond Reality",
+      "genre": "Sci-Fi / Thriller",
+      "durationMinutes": 148,
+      "rating": "PG-13",
+      "poster": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80"
+    },
+    {
+      "id": "MOV-102",
+      "title": "Galactic Horizon",
+      "genre": "Action / Adventure",
+      "durationMinutes": 135,
+      "rating": "PG-13",
+      "poster": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80"
+    },
+    {
+      "id": "MOV-103",
+      "title": "The Dark Detective",
+      "genre": "Crime / Mystery",
+      "durationMinutes": 120,
+      "rating": "R",
+      "poster": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=400&q=80"
+    }
+  ],
+  "shows": [
+    {
+      "id": "SHOW-501",
+      "theatreId": "TH-01",
+      "movieId": "MOV-101",
+      "movieTitle": "Inception: Beyond Reality",
+      "screenNumber": 1,
+      "showDate": "2026-08-28",
+      "showTime": "19:30",
+      "isWeekend": true,
+      "baseTicketPrice": 16.00
+    },
+    {
+      "id": "SHOW-502",
+      "theatreId": "TH-01",
+      "movieId": "MOV-102",
+      "movieTitle": "Galactic Horizon",
+      "screenNumber": 2,
+      "showDate": "2026-08-28",
+      "showTime": "21:00",
+      "isWeekend": true,
+      "baseTicketPrice": 14.50
+    },
+    {
+      "id": "SHOW-503",
+      "theatreId": "TH-02",
+      "movieId": "MOV-101",
+      "movieTitle": "Inception: Beyond Reality",
+      "screenNumber": 3,
+      "showDate": "2026-08-29",
+      "showTime": "18:00",
+      "isWeekend": true,
+      "baseTicketPrice": 18.00
+    },
+    {
+      "id": "SHOW-504",
+      "theatreId": "TH-03",
+      "movieId": "MOV-103",
+      "movieTitle": "The Dark Detective",
+      "screenNumber": 1,
+      "showDate": "2026-08-28",
+      "showTime": "20:15",
+      "isWeekend": false,
+      "baseTicketPrice": 13.00
+    }
+  ],
+  "seatTemplates": {
+    "rows": ["A", "B", "C", "D"],
+    "seatsPerRow": 8,
+    "rowTypes": {
+      "A": "Standard",
+      "B": "Standard",
+      "C": "Recliner",
+      "D": "VIP"
+    }
+  },
+  "initialBookings": [
+    {
+      "id": "BK-10001",
+      "customer": {
+        "id": "CUST-901",
+        "name": "Sarah Connor",
+        "email": "sarah.connor@example.com",
+        "phone": "+1-555-0192",
+        "loyaltyTier": "Gold"
+      },
+      "showId": "SHOW-501",
+      "theatreName": "CineWave Downtown Cineplex",
+      "movieTitle": "Inception: Beyond Reality",
+      "showDate": "2026-08-28",
+      "showTime": "19:30",
+      "seatCount": 2,
+      "assignedSeats": [
+        { "row": "D", "seat": 3, "type": "VIP" },
+        { "row": "D", "seat": 4, "type": "VIP" }
+      ],
+      "totalAmount": 58.00,
+      "stage": "Stage 4: Booking Processing",
+      "status": "Pending-Payment",
+      "createdAt": "2026-08-27T18:30:00Z",
+      "slaExpiry": "2026-08-27T20:30:00Z",
+      "logs": [
+        { "timestamp": "2026-08-27T18:30:00Z", "stage": "Stage 1", "message": "Booking case created by customer." },
+        { "timestamp": "2026-08-27T18:45:00Z", "stage": "Stage 2", "message": "Theatre Staff assigned seats D3, D4." },
+        { "timestamp": "2026-08-27T19:00:00Z", "stage": "Stage 3", "message": "Customer confirmation invite sent." }
+      ]
+    },
+    {
+      "id": "BK-10002",
+      "customer": {
+        "id": "CUST-902",
+        "name": "Alex Mercer",
+        "email": "alex.mercer@example.com",
+        "phone": "+1-555-0482",
+        "loyaltyTier": "Standard"
+      },
+      "showId": "SHOW-502",
+      "theatreName": "CineWave Downtown Cineplex",
+      "movieTitle": "Galactic Horizon",
+      "showDate": "2026-08-28",
+      "showTime": "21:00",
+      "seatCount": 3,
+      "assignedSeats": [],
+      "totalAmount": 0,
+      "stage": "Stage 2: Availability Check",
+      "status": "Pending-AvailabilityCheck",
+      "createdAt": "2026-08-27T19:10:00Z",
+      "slaExpiry": "2026-08-27T20:10:00Z",
+      "logs": [
+        { "timestamp": "2026-08-27T19:10:00Z", "stage": "Stage 1", "message": "Booking request submitted. Routed to Theatre Staff Queue." }
+      ]
+    }
+  ]
+}
