@@ -18,35 +18,26 @@ const store = {
   caseCounter: 2
 };
 
-// Helper: Calculate Dynamic Ticket Price using Pega Decision Table logic
+// Dynamic Ticket Price Calculator
 function calculatePricing(basePrice, seatType, isWeekend, loyaltyTier) {
   let multiplier = 1.0;
   let surcharge = 0;
   let discountPct = 0;
 
-  if (seatType === 'VIP') {
-    multiplier = 1.5;
-    surcharge = 5.0;
-  } else if (seatType === 'Recliner') {
-    multiplier = 1.3;
-    surcharge = 3.0;
-  } else if (seatType === 'Standard') {
-    multiplier = isWeekend ? 1.1 : 1.0;
-  }
+  if (seatType === 'VIP') { multiplier = 1.5; surcharge = 5.0; }
+  else if (seatType === 'Recliner') { multiplier = 1.3; surcharge = 3.0; }
+  else if (seatType === 'Standard') { multiplier = isWeekend ? 1.1 : 1.0; }
 
   if (loyaltyTier === 'VIP' || loyaltyTier === 'Gold') {
     discountPct = isWeekend ? 0.10 : 0.15;
   }
 
   let calculated = (basePrice * multiplier) + surcharge;
-  if (discountPct > 0) {
-    calculated = calculated * (1 - discountPct);
-  }
+  if (discountPct > 0) calculated = calculated * (1 - discountPct);
 
   return parseFloat(calculated.toFixed(2));
 }
 
-// MIME Types Map
 const mimeTypes = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -62,7 +53,6 @@ const server = http.createServer((req, res) => {
   const pathname = parsedUrl.pathname;
   const method = req.method;
 
-  // Helper for JSON Response
   const sendJSON = (statusCode, data) => {
     res.writeHead(statusCode, {
       'Content-Type': 'application/json',
@@ -73,7 +63,6 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify(data));
   };
 
-  // CORS Preflight
   if (method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -91,6 +80,32 @@ const server = http.createServer((req, res) => {
       theatres: store.theatres,
       movies: store.movies,
       shows: store.shows
+    });
+  }
+
+  // GET /api/decision-table/simulate
+  if (method === 'GET' && pathname === '/api/decision-table/simulate') {
+    const query = parsedUrl.query;
+    const basePrice = parseFloat(query.basePrice || 16.00);
+    const seatType = query.seatType || 'Standard';
+    const isWeekend = query.isWeekend === 'true';
+    const loyaltyTier = query.loyaltyTier || 'Standard';
+
+    const calculatedPrice = calculatePricing(basePrice, seatType, isWeekend, loyaltyTier);
+    let multiplier = seatType === 'VIP' ? 1.5 : (seatType === 'Recliner' ? 1.3 : (isWeekend ? 1.1 : 1.0));
+    let surcharge = seatType === 'VIP' ? 5.0 : (seatType === 'Recliner' ? 3.0 : 0);
+    let discountPct = (loyaltyTier === 'VIP' || loyaltyTier === 'Gold') ? (isWeekend ? 0.10 : 0.15) : 0;
+
+    return sendJSON(200, {
+      inputs: { basePrice, seatType, isWeekend, loyaltyTier },
+      calculation: {
+        multiplier,
+        surcharge,
+        discountPct: discountPct * 100,
+        finalPrice: calculatedPrice
+      },
+      ruleName: 'CalculateTicketPricing (Rule-Declare-DecisionTable)',
+      ruleClass: 'CineWave-Data-BookingRecord'
     });
   }
 
@@ -160,13 +175,70 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  // POST Endpoints parsing JSON Body
+  // POST Endpoints
   if (method === 'POST') {
     let bodyStr = '';
     req.on('data', chunk => { bodyStr += chunk; });
     req.on('end', () => {
       let body = {};
       try { if (bodyStr) body = JSON.parse(bodyStr); } catch (e) {}
+
+      // 🤖 POST /api/ai/query
+      if (pathname === '/api/ai/query') {
+        const query = (body.query || '').toLowerCase().trim();
+        let reply = '';
+
+        if (query.includes('movie') || query.includes('show') || query.includes('playing') || query.includes('time')) {
+          reply = `🎬 **Currently Available Movies & Showtimes:**\n\n` +
+            store.shows.map(s => `• **${s.movieTitle}**\n  📍 ${store.theatres.find(t=>t.id===s.theatreId)?.name || 'CineWave'}\n  📅 ${s.showDate} at ${s.showTime} | Base Price: $${s.baseTicketPrice.toFixed(2)}`).join('\n\n');
+        }
+        else if (query.includes('bk-') || query.includes('booking') || query.includes('status') || query.includes('my ticket')) {
+          const matchCase = store.cases.find(c => query.includes(c.id.toLowerCase()));
+          if (matchCase) {
+            reply = `📋 **Case Status for ${matchCase.id}:**\n\n` +
+              `• **Customer:** ${matchCase.customer.name} (${matchCase.customer.loyaltyTier} Tier)\n` +
+              `• **Movie:** ${matchCase.movieTitle}\n` +
+              `• **Current Stage:** ${matchCase.stage}\n` +
+              `• **Case Status:** ${matchCase.status}\n` +
+              `• **Assigned Seats:** ${matchCase.assignedSeats.length ? matchCase.assignedSeats.map(s=>s.row+s.seat).join(', ') : 'Pending Staff Selection'}\n` +
+              `• **Total Amount:** $${matchCase.totalAmount.toFixed(2)}`;
+          } else {
+            reply = `📋 **Active Case Summary:**\nThere are currently **${store.cases.length} active case instances** in the Pega engine.\n\n` +
+              store.cases.map(c => `• **${c.id}:** ${c.movieTitle} (${c.customer.name}) - Status: *${c.status}*`).join('\n');
+          }
+        }
+        else if (query.includes('price') || query.includes('cost') || query.includes('pricing') || query.includes('vip') || query.includes('discount')) {
+          reply = `💰 **Pega Dynamic Pricing Rule Engine (` + `CalculateTicketPricing` + `):**\n\n` +
+            `• **Standard Seat:** Base Rate ($16.00) (+10% on Weekends)\n` +
+            `• **Recliner Seat:** Base Rate × 1.3 + $3.00 surcharge ($23.80)\n` +
+            `• **VIP Seat:** Base Rate × 1.5 + $5.00 surcharge ($27.50)\n\n` +
+            `🎁 **Loyalty Tier Discounts:**\n` +
+            `• **Gold / VIP Members:** 10% Discount on Weekends, 15% Discount on Weekdays!`;
+        }
+        else if (query.includes('sla') || query.includes('breach') || query.includes('deadline') || query.includes('goal')) {
+          const breached = store.cases.filter(c => c.slaBreached);
+          reply = `⏰ **Pega Service Level Agreement (SLA) Monitor:**\n\n` +
+            `• **Availability Check SLA:** Goal = 15 Mins, Deadline = 1 Hour (Urgency +30 Escalation)\n` +
+            `• **Customer Confirm SLA:** Goal = 30 Mins, Deadline = 2 Hours (Auto-Cancel)\n\n` +
+            `📊 **Current SLA Status:** ${breached.length} Breaches detected across active cases.`;
+        }
+        else if (query.includes('pega') || query.includes('story') || query.includes('architecture') || query.includes('us-')) {
+          reply = `⚙️ **Pega Enterprise Architecture & Capstone Matrix:**\n\n` +
+            `• **Case Type Class:** \`Work-CineWave-Booking-Work-TicketBooking\`\n` +
+            `• **5-Stage Lifecycle:** Request Booking ➔ Availability Check ➔ Customer Confirm ➔ Processing ➔ Resolution\n` +
+            `• **User Stories:** US-001 (Request), US-002 (Availability), US-003 (Pricing), US-004 (Confirm), US-005 (Payment), US-006 (E-Ticket PDF)`;
+        }
+        else {
+          reply = `🤖 **CineWave Pega AI Assistant:**\nI can help you with:\n` +
+            `1. Movie schedules & showtimes ("What movies are playing?")\n` +
+            `2. Booking case status ("Check status for BK-10001")\n` +
+            `3. Seat pricing & discounts ("How much is a VIP seat?")\n` +
+            `4. SLA compliance & breaches ("Show SLA status")\n` +
+            `5. Pega Capstone Architecture & User Stories ("Explain Pega lifecycle")`;
+        }
+
+        return sendJSON(200, { query: body.query, reply: reply });
+      }
 
       // POST /api/cases (Stage 1 Create)
       if (pathname === '/api/cases') {
@@ -386,17 +458,35 @@ const server = http.createServer((req, res) => {
   // --- REPORT ENDPOINTS ---
   if (method === 'GET' && pathname === '/api/reports/summary') {
     const totalCases = store.cases.length;
-    const completed = store.cases.filter(c => c.status === 'Resolved-Completed').length;
-    const pending = store.cases.filter(c => c.status.startsWith('Pending-')).length;
+
+    // Worker Metrics: Pending Applied Customer Requests & Requested Seats
+    const pendingAppliedCases = store.cases.filter(c => c.status === 'Pending-AvailabilityCheck');
+    const appliedRequestsCount = pendingAppliedCases.length;
+    let appliedSeatsCount = 0;
+    pendingAppliedCases.forEach(c => { appliedSeatsCount += (c.seatCount || 0); });
+
+    // Manager / Owner Metrics: Booked Customers, Booked Seats, & Total Cost / Revenue Collected
+    const bookedCases = store.cases.filter(c => c.status === 'Resolved-Completed' || c.status === 'Pending-Fulfilled' || c.status === 'Pending-Payment');
+    const bookedCustomersCount = store.cases.filter(c => c.status === 'Resolved-Completed').length;
+
+    let bookedSeatsCount = 0;
     let totalRevenue = 0;
-    store.cases.forEach(c => {
-      if (c.status === 'Resolved-Completed' || c.status === 'Pending-Payment' || c.status === 'Pending-Fulfilled') {
-        totalRevenue += (c.totalAmount || 0);
-      }
+    bookedCases.forEach(c => {
+      totalRevenue += (c.totalAmount || 0);
+      bookedSeatsCount += (c.assignedSeats || []).length || (c.seatCount || 0);
     });
+
     const slaBreaches = store.cases.filter(c => c.slaBreached).length;
 
-    return sendJSON(200, { totalCases, completed, pending, totalRevenue, slaBreaches });
+    return sendJSON(200, {
+      totalCases,
+      appliedRequestsCount,
+      appliedSeatsCount,
+      bookedCustomersCount,
+      bookedSeatsCount,
+      totalRevenue: parseFloat(totalRevenue.toFixed(2)),
+      slaBreaches
+    });
   }
 
   if (method === 'GET' && pathname === '/api/reports/occupancy') {
@@ -407,20 +497,24 @@ const server = http.createServer((req, res) => {
         movieTitle: show.movieTitle,
         showTime: `${show.showDate} ${show.showTime}`,
         totalCapacity: 32,
-        bookedSeats: 0
+        bookedSeats: 0,
+        totalCostCollected: 0
       };
     });
 
     store.cases.forEach(c => {
       if (c.status !== 'Resolved-Cancelled' && c.status !== 'Resolved-Rejected') {
         if (showStats[c.showId]) {
-          showStats[c.showId].bookedSeats += (c.assignedSeats || []).length || (c.seatCount || 0);
+          const seats = (c.assignedSeats || []).length || (c.seatCount || 0);
+          showStats[c.showId].bookedSeats += seats;
+          showStats[c.showId].totalCostCollected += (c.totalAmount || 0);
         }
       }
     });
 
     const report = Object.values(showStats).map(s => ({
       ...s,
+      totalCostCollected: parseFloat(s.totalCostCollected.toFixed(2)),
       occupancyPct: Math.min(100, Math.round((s.bookedSeats / s.totalCapacity) * 100))
     }));
     return sendJSON(200, report);
@@ -437,7 +531,7 @@ const server = http.createServer((req, res) => {
     return sendJSON(200, report);
   }
 
-  // --- STATIC FILE SERVER ---
+  // Static File Server
   let filePath = path.join(__dirname, 'public', pathname === '/' ? 'index.html' : pathname);
   const ext = path.extname(filePath);
   const contentType = mimeTypes[ext] || 'text/plain';
@@ -458,7 +552,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-// SLA Timer Background Loop
 setInterval(() => {
   const now = new Date();
   store.cases.forEach(c => {

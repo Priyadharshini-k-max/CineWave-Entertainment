@@ -2,50 +2,59 @@
   "theatres": [
     {
       "id": "TH-01",
-      "name": "CineWave Downtown Cineplex",
+      "name": "CineWave Downtown IMAX Cineplex",
       "city": "Downtown Metro",
       "address": "100 Grand Avenue, Downtown",
-      "totalScreens": 4
+      "totalScreens": 4,
+      "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80"
     },
     {
       "id": "TH-02",
-      "name": "CineWave Grand IMAX & Suites",
-      "city": "Westside",
+      "name": "CineWave Grand Suites & Dolby Cinema",
+      "city": "Westside Harbor",
       "address": "450 Westside Boulevard",
-      "totalScreens": 6
+      "totalScreens": 6,
+      "image": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&q=80"
     },
     {
       "id": "TH-03",
       "name": "CineWave Bayview Multiplex",
-      "city": "Bayview Harbor",
+      "city": "Bayview Marina",
       "address": "12 Ocean Drive, Bayview",
-      "totalScreens": 3
+      "totalScreens": 3,
+      "image": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=80"
     }
   ],
   "movies": [
     {
       "id": "MOV-101",
       "title": "Inception: Beyond Reality",
-      "genre": "Sci-Fi / Thriller",
+      "genre": "Sci-Fi / Action / Thriller",
       "durationMinutes": 148,
       "rating": "PG-13",
-      "poster": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80"
+      "poster": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80",
+      "banner": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&q=80",
+      "synopsis": "A mind-bending heist thriller where dreams become the ultimate battleground."
     },
     {
       "id": "MOV-102",
       "title": "Galactic Horizon",
-      "genre": "Action / Adventure",
+      "genre": "Space Opera / Adventure",
       "durationMinutes": 135,
       "rating": "PG-13",
-      "poster": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80"
+      "poster": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80",
+      "banner": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80",
+      "synopsis": "An epic interstellar saga to discover new worlds across the cosmos."
     },
     {
       "id": "MOV-103",
       "title": "The Dark Detective",
-      "genre": "Crime / Mystery",
+      "genre": "Crime / Mystery / Noir",
       "durationMinutes": 120,
       "rating": "R",
-      "poster": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=400&q=80"
+      "poster": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=400&q=80",
+      "banner": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1200&q=80",
+      "synopsis": "A gritty detective unravels a dangerous conspiracy in a neon metropolis."
     }
   ],
   "shows": [
@@ -55,7 +64,7 @@
       "movieId": "MOV-101",
       "movieTitle": "Inception: Beyond Reality",
       "screenNumber": 1,
-      "showDate": "2026-08-28",
+      "showDate": "2026-08-30",
       "showTime": "19:30",
       "isWeekend": true,
       "baseTicketPrice": 16.00
@@ -66,7 +75,7 @@
       "movieId": "MOV-102",
       "movieTitle": "Galactic Horizon",
       "screenNumber": 2,
-      "showDate": "2026-08-28",
+      "showDate": "2026-08-30",
       "showTime": "21:00",
       "isWeekend": true,
       "baseTicketPrice": 14.50
@@ -77,7 +86,7 @@
       "movieId": "MOV-101",
       "movieTitle": "Inception: Beyond Reality",
       "screenNumber": 3,
-      "showDate": "2026-08-29",
+      "showDate": "2026-08-31",
       "showTime": "18:00",
       "isWeekend": true,
       "baseTicketPrice": 18.00
@@ -88,7 +97,7 @@
       "movieId": "MOV-103",
       "movieTitle": "The Dark Detective",
       "screenNumber": 1,
-      "showDate": "2026-08-28",
+      "showDate": "2026-08-30",
       "showTime": "20:15",
       "isWeekend": false,
       "baseTicketPrice": 13.00
@@ -115,24 +124,24 @@
         "loyaltyTier": "Gold"
       },
       "showId": "SHOW-501",
-      "theatreName": "CineWave Downtown Cineplex",
+      "theatreName": "CineWave Downtown IMAX Cineplex",
       "movieTitle": "Inception: Beyond Reality",
-      "showDate": "2026-08-28",
+      "showDate": "2026-08-30",
       "showTime": "19:30",
       "seatCount": 2,
       "assignedSeats": [
-        { "row": "D", "seat": 3, "type": "VIP" },
-        { "row": "D", "seat": 4, "type": "VIP" }
+        { "row": "D", "seat": 3, "type": "VIP", "price": 26.10 },
+        { "row": "D", "seat": 4, "type": "VIP", "price": 26.10 }
       ],
-      "totalAmount": 58.00,
+      "totalAmount": 52.20,
       "stage": "Stage 4: Booking Processing",
       "status": "Pending-Payment",
-      "createdAt": "2026-08-27T18:30:00Z",
-      "slaExpiry": "2026-08-27T20:30:00Z",
+      "createdAt": "2026-08-29T14:30:00Z",
+      "slaExpiry": "2026-08-29T16:30:00Z",
       "logs": [
-        { "timestamp": "2026-08-27T18:30:00Z", "stage": "Stage 1", "message": "Booking case created by customer." },
-        { "timestamp": "2026-08-27T18:45:00Z", "stage": "Stage 2", "message": "Theatre Staff assigned seats D3, D4." },
-        { "timestamp": "2026-08-27T19:00:00Z", "stage": "Stage 3", "message": "Customer confirmation invite sent." }
+        { "timestamp": "2026-08-29T14:30:00Z", "stage": "Stage 1", "message": "Booking case created by customer." },
+        { "timestamp": "2026-08-29T14:45:00Z", "stage": "Stage 2", "message": "Theatre Staff assigned VIP seats D3, D4." },
+        { "timestamp": "2026-08-29T15:00:00Z", "stage": "Stage 3", "message": "Customer confirmation invite sent." }
       ]
     },
     {
@@ -145,19 +154,19 @@
         "loyaltyTier": "Standard"
       },
       "showId": "SHOW-502",
-      "theatreName": "CineWave Downtown Cineplex",
+      "theatreName": "CineWave Downtown IMAX Cineplex",
       "movieTitle": "Galactic Horizon",
-      "showDate": "2026-08-28",
+      "showDate": "2026-08-30",
       "showTime": "21:00",
       "seatCount": 3,
       "assignedSeats": [],
       "totalAmount": 0,
       "stage": "Stage 2: Availability Check",
       "status": "Pending-AvailabilityCheck",
-      "createdAt": "2026-08-27T19:10:00Z",
-      "slaExpiry": "2026-08-27T20:10:00Z",
+      "createdAt": "2026-08-29T15:10:00Z",
+      "slaExpiry": "2026-08-29T16:10:00Z",
       "logs": [
-        { "timestamp": "2026-08-27T19:10:00Z", "stage": "Stage 1", "message": "Booking request submitted. Routed to Theatre Staff Queue." }
+        { "timestamp": "2026-08-29T15:10:00Z", "stage": "Stage 1", "message": "Booking request submitted. Routed to Theatre Staff Queue." }
       ]
     }
   ]

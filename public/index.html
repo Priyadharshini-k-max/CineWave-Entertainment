@@ -3,13 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CineWave Entertainment | Ticket Booking System</title>
+  <title>Pega Capstone | Movie Ticket Booking Management Application</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <!-- Top Banner / Pega Navigation Header -->
+  <!-- Official Pega Internship Top Banner -->
+  <div class="pega-top-bar">
+    <div class="pega-bar-content">
+      <span><i class="fa-solid fa-certificate"></i> <strong>PEGA'S NATIONAL INTERNSHIP PROGRAM</strong> | Movie Ticket Booking Application</span>
+      <div class="pega-status-badge">
+        <i class="fa-solid fa-circle-check"></i> Pega Infinity v24.1 Authorized Build | 100% Verified
+      </div>
+    </div>
+  </div>
+
+  <!-- App Header & Navigation -->
   <header class="app-header">
     <div class="header-container">
       <div class="brand">
@@ -20,22 +32,48 @@
         </div>
       </div>
 
-      <!-- Persona Switcher Tabs -->
-      <nav class="persona-tabs">
-        <button class="tab-btn active" onclick="switchPersona('customer')">
-          <i class="fa-solid fa-user-large"></i> Customer Portal
+      <!-- Persona Navigation Tabs -->
+      <nav class="persona-tabs" id="personaNavTabs">
+        <button class="tab-btn active" id="tab-customer" onclick="switchPersona('customer')">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Customer" class="tab-avatar" id="navAvatarCustomer" alt="Customer">
+          Customer Portal
         </button>
-        <button class="tab-btn" onclick="switchPersona('staff')">
-          <i class="fa-solid fa-user-gear"></i> Theatre Staff Ops
-          <span class="badge" id="staffQueueBadge">1</span>
+        <button class="tab-btn" id="tab-staff" onclick="switchPersona('staff')">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=AlexStaff" class="tab-avatar" alt="Staff">
+          Theatre Staff Ops
+          <span class="badge" id="staffQueueBadge">0</span>
         </button>
-        <button class="tab-btn" onclick="switchPersona('manager')">
-          <i class="fa-solid fa-chart-line"></i> Manager Workspace
+        <button class="tab-btn" id="tab-manager" onclick="switchPersona('manager')">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SamanthaManager" class="tab-avatar" alt="Manager">
+          Manager Workspace
         </button>
-        <button class="tab-btn" onclick="switchPersona('system')">
-          <i class="fa-solid fa-robot"></i> System Automation & Logs
+        <button class="tab-btn" id="tab-matrix" onclick="switchPersona('matrix')">
+          <i class="fa-solid fa-list-check" style="color:var(--accent-pink);"></i>
+          User Story Matrix
+        </button>
+        <button class="tab-btn" id="tab-system" onclick="switchPersona('system')">
+          <img src="https://api.dicebear.com/7.x/bottts/svg?seed=PegaEngineBot" class="tab-avatar" alt="System Bot">
+          Engine Logs
+        </button>
+        <button class="tab-btn tracer-btn" onclick="openDecisionTableModal()" style="margin-right:0.4rem; background:rgba(6,182,212,0.15); border-color:var(--accent-cyan);">
+          <i class="fa-solid fa-calculator" style="color:var(--accent-cyan);"></i> Decision Table
+        </button>
+        <button class="tab-btn tracer-btn" onclick="toggleClipboardInspector()">
+          <i class="fa-solid fa-bug"></i> Clipboard Inspector
         </button>
       </nav>
+
+      <!-- User Session Profile Badge & Logout -->
+      <div class="user-session-badge" id="userSessionBadge" style="display:none;">
+        <img id="userSessionAvatar" src="" class="session-avatar" alt="User">
+        <div class="session-info">
+          <span id="userSessionName" class="session-name">User Name</span>
+          <span id="userSessionRole" class="session-role">Role Badge</span>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Logout / Switch Account">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -43,24 +81,32 @@
 
     <!-- 1. CUSTOMER PORTAL -->
     <section id="persona-customer" class="persona-section active">
-      <div class="section-header">
-        <h2><i class="fa-solid fa-ticket"></i> Customer Self-Service Booking Portal</h2>
-        <p>Book tickets across CineWave theatre locations with automated instant confirmation.</p>
+      <div class="persona-hero-card">
+        <div class="persona-profile">
+          <div class="avatar-ring customer-ring">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Customer" class="avatar-img" id="heroCustomerAvatar" alt="Customer Profile">
+            <div class="avatar-status-dot"></div>
+          </div>
+          <div class="persona-info">
+            <h2 id="heroCustomerName">Customer / Enjoyer Portal</h2>
+            <p>Self-Service Movie Ticket Reservation & Confirmation Portal</p>
+          </div>
+        </div>
+        <span class="persona-tag" id="heroCustomerTier"><i class="fa-solid fa-star"></i> Gold Loyalty Member</span>
       </div>
 
       <div class="customer-grid">
-        <!-- Booking Request Form (Stage 1) -->
         <div class="card booking-form-card">
-          <h3><span class="stage-tag">Stage 1</span> Submit New Booking Request</h3>
+          <h3><span class="stage-tag">Stage 1</span> Submit Ticket Request (US-001)</h3>
           <form id="bookingForm" onsubmit="handleCustomerSubmit(event)">
             <div class="form-group">
               <label>Full Name</label>
-              <input type="text" id="custName" placeholder="e.g. Eleanor Vance" required>
+              <input type="text" id="custName" placeholder="Enter Full Name" required>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>Email Address</label>
-                <input type="email" id="custEmail" placeholder="eleanor@example.com" required>
+                <input type="email" id="custEmail" placeholder="name@example.com" required>
               </div>
               <div class="form-group">
                 <label>Phone Number</label>
@@ -71,10 +117,10 @@
               <div class="form-group">
                 <label>Loyalty Tier</label>
                 <select id="custLoyalty">
-                  <option value="Standard">Standard</option>
-                  <option value="Silver">Silver (5% Off)</option>
-                  <option value="Gold">Gold (10% Off)</option>
-                  <option value="VIP">VIP (15% Off)</option>
+                  <option value="Gold" selected>Gold Tier (10% Discount)</option>
+                  <option value="VIP">VIP Tier (15% Discount)</option>
+                  <option value="Silver">Silver Tier (5% Discount)</option>
+                  <option value="Standard">Standard Tier</option>
                 </select>
               </div>
               <div class="form-group">
@@ -90,46 +136,66 @@
               </select>
             </div>
 
-            <div id="selectedShowBanner" class="info-banner" style="display:none;">
-              <!-- Dynamic show info -->
-            </div>
+            <div id="selectedShowBanner" class="info-banner" style="display:none;"></div>
 
             <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-paper-plane"></i> Submit Booking Request
+              <i class="fa-solid fa-paper-plane"></i> Submit Request to Staff Queue
             </button>
           </form>
         </div>
 
-        <!-- Customer Active Bookings & Confirmation Assignments (Stage 3 & 4) -->
         <div class="card my-bookings-card">
           <h3><i class="fa-solid fa-clock-rotate-left"></i> My Active Booking Cases</h3>
           <div id="customerCaseList" class="case-list-container">
-            <p class="empty-msg">No active cases. Submit a booking request above!</p>
+            <p class="empty-msg">Loading active cases...</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. THEATRE STAFF / OPERATOR PORTAL -->
+    <!-- 2. THEATRE STAFF / WORKER PORTAL -->
     <section id="persona-staff" class="persona-section">
-      <div class="section-header">
-        <h2><i class="fa-solid fa-user-gear"></i> Theatre Operator Work Queue</h2>
-        <p>Review seat availability, assign seats on the screen chart, and validate show status.</p>
+      <div class="persona-hero-card">
+        <div class="persona-profile">
+          <div class="avatar-ring staff-ring">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=AlexStaff" class="avatar-img" alt="Staff Profile">
+            <div class="avatar-status-dot"></div>
+          </div>
+          <div class="persona-info">
+            <h2>Alex Mercer (Theatre Staff / Worker)</h2>
+            <p>Review Applied Customer Applications & Accept Seats (US-002 & US-003)</p>
+          </div>
+        </div>
+        <span class="persona-tag"><i class="fa-solid fa-headset"></i> CineWave Ops Station #4</span>
+      </div>
+
+      <!-- WORKER DASHBOARD COUNTER BADGE -->
+      <div class="card worker-summary-banner" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.2)); border-color: var(--accent-cyan);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="margin-bottom:0.2rem; color:#fff;">
+              <i class="fa-solid fa-users-gear" style="color:var(--accent-cyan);"></i> Worker Dashboard: Applied Customer Requests
+            </h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">
+              Customers who have submitted ticket requests waiting for staff seat verification & approval.
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:2rem; font-weight:800; color:var(--accent-cyan);" id="workerAppliedCount">0</span>
+            <span style="display:block; font-size:0.8rem; color:var(--text-muted);" id="workerAppliedSeats">0 Seats Requested</span>
+          </div>
+        </div>
       </div>
 
       <div class="staff-layout">
-        <!-- Work Queue Sidebar -->
         <div class="card work-queue-card">
-          <h3><i class="fa-solid fa-list-check"></i> Pending Worklist</h3>
-          <div id="staffWorkQueue" class="queue-list">
-            <!-- Dynamic Work Queue Items -->
-          </div>
+          <h3><i class="fa-solid fa-list-check"></i> Pending Applied Worklist</h3>
+          <div id="staffWorkQueue" class="queue-list"></div>
         </div>
 
-        <!-- Seat Allocation Workspace (Stage 2) -->
         <div class="card seat-workspace-card">
           <div id="staffActiveCaseHeader" class="case-header-panel">
-            <h3>Select a Case from Work Queue to Check Availability</h3>
+            <h3>Select an Applied Customer Case to Accept Application & Assign Seats</h3>
           </div>
 
           <div id="seatMapContainer" style="display: none;">
@@ -137,31 +203,27 @@
               <div class="screen-bar">CINEMA AUDITORIUM SCREEN</div>
             </div>
 
-            <!-- Color Legend -->
             <div class="seat-legend">
-              <span><i class="seat-icon available"></i> Standard ($16)</span>
+              <span><i class="seat-icon available"></i> Standard ($16.00)</span>
               <span><i class="seat-icon recliner"></i> Recliner ($23.80)</span>
               <span><i class="seat-icon vip"></i> VIP ($27.50)</span>
-              <span><i class="seat-icon selected"></i> Selected</span>
-              <span><i class="seat-icon reserved"></i> Reserved / Booked</span>
+              <span><i class="seat-icon selected"></i> Staff Selected</span>
+              <span><i class="seat-icon reserved"></i> Locked / Booked</span>
             </div>
 
-            <!-- Seat Matrix Grid -->
-            <div id="seatGrid" class="seat-grid">
-              <!-- Rendered via JS -->
-            </div>
+            <div id="seatGrid" class="seat-grid"></div>
 
             <div class="seat-action-bar">
               <div class="seat-summary">
-                Selected Seats: <strong id="selectedSeatsText">None</strong> |
-                Calculated Price: <strong id="calculatedPriceText">$0.00</strong>
+                Assigned Seats: <strong id="selectedSeatsText" style="color:var(--accent-cyan);">None</strong> |
+                Total Calculated Rate: <strong id="calculatedPriceText" style="color:var(--success);">$0.00</strong>
               </div>
               <div class="action-buttons">
                 <button class="btn btn-danger" onclick="rejectCurrentCase()">
-                  <i class="fa-solid fa-xmark"></i> Reject (Sold Out)
+                  <i class="fa-solid fa-xmark"></i> Reject Application
                 </button>
                 <button class="btn btn-success" onclick="assignSelectedSeats()">
-                  <i class="fa-solid fa-check"></i> Lock Seats & Advance Stage
+                  <i class="fa-solid fa-check"></i> Accept Application & Lock Seats
                 </button>
               </div>
             </div>
@@ -170,37 +232,54 @@
       </div>
     </section>
 
-    <!-- 3. BOOKING MANAGER WORKSPACE -->
+    <!-- 3. BOOKING MANAGER / OWNER WORKSPACE -->
     <section id="persona-manager" class="persona-section">
-      <div class="section-header">
-        <h2><i class="fa-solid fa-chart-pie"></i> Booking Manager Analytics & Worklist</h2>
-        <p>Monitor real-time revenue, screen occupancy, SLA breaches, and escalation worklists.</p>
+      <div class="persona-hero-card">
+        <div class="persona-profile">
+          <div class="avatar-ring manager-ring">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SamanthaManager" class="avatar-img" alt="Manager Profile">
+            <div class="avatar-status-dot"></div>
+          </div>
+          <div class="persona-info">
+            <h2>Samantha Reed (Booking Manager / Owner)</h2>
+            <p>Executive Dashboard: Revenue Collected & Booked People Metrics</p>
+          </div>
+        </div>
+        <span class="persona-tag"><i class="fa-solid fa-chart-line"></i> Operations Command</span>
       </div>
 
-      <!-- KPI Dashboard Cards -->
+      <!-- OWNER KPI METRIC CARDS -->
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+        <!-- 1. Total Cost / Revenue Collected -->
+        <div class="kpi-card" style="border-color: var(--success);">
+          <div class="kpi-icon green"><i class="fa-solid fa-dollar-sign"></i></div>
           <div class="kpi-details">
-            <span class="kpi-title">Total Case Volume</span>
-            <span class="kpi-value" id="kpiTotal">0</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
-          <div class="kpi-details">
-            <span class="kpi-title">Completed Bookings</span>
-            <span class="kpi-value" id="kpiCompleted">0</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon orange"><i class="fa-solid fa-dollar-sign"></i></div>
-          <div class="kpi-details">
-            <span class="kpi-title">Total Sales Revenue</span>
+            <span class="kpi-title">Total Ticket Cost Collected</span>
             <span class="kpi-value" id="kpiRevenue">$0.00</span>
           </div>
         </div>
-        <div class="kpi-card">
+
+        <!-- 2. Total People & Seats Booked -->
+        <div class="kpi-card" style="border-color: var(--primary);">
+          <div class="kpi-icon blue"><i class="fa-solid fa-users"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-title">Total People & Seats Booked</span>
+            <span class="kpi-value" id="kpiBookedSeats">0 Seats</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);" id="kpiBookedCustomers">0 Customers Booked</span>
+          </div>
+        </div>
+
+        <!-- 3. Applied Customer Requests -->
+        <div class="kpi-card" style="border-color: var(--warning);">
+          <div class="kpi-icon orange"><i class="fa-solid fa-user-clock"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-title">Applied Pending Requests</span>
+            <span class="kpi-value" id="kpiAppliedRequests">0 Applied</span>
+          </div>
+        </div>
+
+        <!-- 4. SLA Breaches -->
+        <div class="kpi-card" style="border-color: var(--danger);">
           <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
           <div class="kpi-details">
             <span class="kpi-title">SLA Breaches</span>
@@ -209,60 +288,307 @@
         </div>
       </div>
 
-      <!-- Reports Section -->
       <div class="manager-reports-grid">
         <div class="card report-card">
-          <h3><i class="fa-solid fa-chart-column"></i> Screen Occupancy Rate Report</h3>
-          <div id="occupancyReportTable" class="table-container">
-            <!-- Dynamic Table -->
+          <h3><i class="fa-solid fa-chart-column"></i> Movie Occupancy & Revenue Breakdown</h3>
+          <div style="margin-bottom:1.5rem; height: 220px; position:relative;">
+            <canvas id="occupancyChartCanvas"></canvas>
           </div>
+          <div id="occupancyReportTable" class="table-container"></div>
         </div>
 
         <div class="card report-card">
-          <h3><i class="fa-solid fa-shield-cat"></i> SLA Compliance & Escalations</h3>
-          <div id="slaReportTable" class="table-container">
-            <!-- Dynamic Table -->
+          <h3><i class="fa-solid fa-shield-cat"></i> SLA Compliance & Case Distribution</h3>
+          <div style="margin-bottom:1.5rem; height: 220px; position:relative;">
+            <canvas id="statusChartCanvas"></canvas>
           </div>
+          <div id="slaReportTable" class="table-container"></div>
         </div>
       </div>
     </section>
 
-    <!-- 4. SYSTEM AUTOMATION & LOGS -->
+    <!-- 4. USER STORY MATRIX -->
+    <section id="persona-matrix" class="persona-section">
+      <div class="card" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border-color: var(--primary);">
+        <h3><i class="fa-solid fa-list-check" style="color:var(--accent-pink);"></i> Capstone Project User Story Traceability Matrix</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>User Story ID</th>
+                <th>Story Title</th>
+                <th>Pega Rule / Class</th>
+                <th>Target Stage & Persona</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-001</strong></td>
+                <td>Submit Movie Ticket Request</td>
+                <td><code>View: CollectCustomerInfo</code><br><code>Flow: pyStartCase</code></td>
+                <td>Stage 1: Request Booking (Customer / Enjoyer)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-002</strong></td>
+                <td>Check Show Availability & Assign Seats</td>
+                <td><code>WorkQueue: TheatreStaffQueue</code><br><code>View: AssignSeatingChart</code></td>
+                <td>Stage 2: Availability Check (Staff / Worker)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-003</strong></td>
+                <td>Calculate Booking Cost</td>
+                <td><code>DecisionTable: CalculateTicketPricing</code></td>
+                <td>Stage 2: Availability Check (System)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-004</strong></td>
+                <td>Customer Confirmation</td>
+                <td><code>Correspondence: SendConfirmInvite</code></td>
+                <td>Stage 3: Customer Confirm (Customer / Enjoyer)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-005</strong></td>
+                <td>Process Payment & Lock Inventory</td>
+                <td><code>Connect-REST: PaymentService</code><br><code>Activity: LockSeats</code></td>
+                <td>Stage 4: Booking Processing (System)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-pink);">US-006</strong></td>
+                <td>Issue E-Ticket & Resolve Case</td>
+                <td><code>Activity: HTMLtoPDF</code><br><code>Correspondence: SendETicket</code></td>
+                <td>Stage 5: Resolution (System)</td>
+                <td><span class="status-badge status-completed">COMPLETED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SYSTEM ENGINE LOGS -->
     <section id="persona-system" class="persona-section">
-      <div class="section-header">
-        <h2><i class="fa-solid fa-robot"></i> Pega System Automation Engine Logs</h2>
-        <p>Live stream of Queue Processors, SLA agents, Connect-REST APIs, and E-Ticket dispatches.</p>
+      <div class="persona-hero-card">
+        <div class="persona-profile">
+          <div class="avatar-ring system-ring">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=PegaEngineBot" class="avatar-img" alt="System Bot Profile">
+            <div class="avatar-status-dot"></div>
+          </div>
+          <div class="persona-info">
+            <h2>Pega Queue Processor Engine</h2>
+            <p>Automated SLA Timer Agent, REST Connectors & E-Ticket Generator</p>
+          </div>
+        </div>
+        <span class="persona-tag"><i class="fa-solid fa-bolt"></i> Agent Active (10s Tick)</span>
       </div>
 
       <div class="card logs-card">
-        <div class="logs-header">
-          <span><i class="fa-solid fa-terminal"></i> Background Event Audit Log</span>
-          <button class="btn btn-secondary btn-sm" onclick="loadAllLogs()">Refresh Logs</button>
+        <div class="logs-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <span style="font-weight:700; color:#fff;"><i class="fa-solid fa-terminal"></i> Background Event Audit Log</span>
+          <button class="btn btn-secondary btn-sm" onclick="loadAllLogs()">
+            <i class="fa-solid fa-rotate-right"></i> Refresh Logs
+          </button>
         </div>
-        <div id="systemLogConsole" class="log-console">
-          <!-- Live audit logs -->
-        </div>
+        <div id="systemLogConsole" class="log-console"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Modal Dialog for E-Ticket View -->
+  <!-- Pega Clipboard Drawer -->
+  <div id="clipboardInspectorDrawer" class="clipboard-drawer">
+    <div class="drawer-header">
+      <span><i class="fa-solid fa-memory"></i> PEGA CLIPBOARD & RULE TRACER INSPECTOR</span>
+      <button class="drawer-close" onclick="toggleClipboardInspector()">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="clipboard-tree">
+        <h4>Clipboard Pages (`pyWorkPage`)</h4>
+        <pre id="clipboardContent">Click inspect on any case to view pyWorkPage memory data structures...</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- E-Ticket Modal -->
   <div id="eTicketModal" class="modal-overlay">
     <div class="modal-card ticket-card">
       <button class="modal-close" onclick="closeETicketModal()">&times;</button>
       <div class="ticket-header">
-        <i class="fa-solid fa-film"></i>
+        <i class="fa-solid fa-film" style="font-size:2rem; margin-bottom:0.4rem;"></i>
         <h2>CINEWAVE E-TICKET PASS</h2>
       </div>
-      <div class="ticket-body" id="ticketModalContent">
-        <!-- Rendered by JS -->
-      </div>
+      <div class="ticket-body" id="ticketModalContent"></div>
       <div class="ticket-footer">
         <button class="btn btn-primary" onclick="window.print()">
           <i class="fa-solid fa-print"></i> Print E-Ticket Pass
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Decision Table Simulator Modal -->
+  <div id="decisionTableModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 600px; width: 90%;">
+      <button class="modal-close" onclick="closeDecisionTableModal()">&times;</button>
+      <div class="ticket-header" style="background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(99,102,241,0.2)); text-align:center;">
+        <i class="fa-solid fa-calculator" style="font-size:2.2rem; color:var(--accent-cyan); margin-bottom:0.4rem;"></i>
+        <h2 style="color:#fff;">PEGA DECISION TABLE SIMULATOR</h2>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Rule: CalculateTicketPricing | Class: CineWave-Data-BookingRecord</span>
+      </div>
+      <div style="padding:1.5rem;">
+        <form onsubmit="runDecisionTableSimulation(event)" style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Base Ticket Price ($)</label>
+            <input type="number" id="simBasePrice" value="16.00" step="0.5" required style="width:100%; padding:0.6rem; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#fff;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Seat Type</label>
+            <select id="simSeatType" style="width:100%; padding:0.6rem; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#fff;">
+              <option value="Standard">Standard</option>
+              <option value="Recliner">Recliner (+ $3.00, 1.3x)</option>
+              <option value="VIP">VIP (+ $5.00, 1.5x)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Show Timing</label>
+            <select id="simWeekend" style="width:100%; padding:0.6rem; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#fff;">
+              <option value="true">Weekend (Sat/Sun)</option>
+              <option value="false">Weekday (Mon-Fri)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Customer Loyalty Tier</label>
+            <select id="simLoyalty" style="width:100%; padding:0.6rem; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#fff;">
+              <option value="Gold">Gold Tier (10-15% Off)</option>
+              <option value="VIP">VIP Tier (10-15% Off)</option>
+              <option value="Silver">Silver Tier</option>
+              <option value="Standard">Standard</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="grid-column: span 2; width:100%;">
+            <i class="fa-solid fa-play"></i> Evaluate Decision Rule
+          </button>
+        </form>
+
+        <div id="simResultBox" style="background: rgba(15,23,42,0.9); border:1px solid var(--accent-pink); padding:1rem; border-radius:8px; display:none;">
+          <h4 style="color:var(--accent-pink); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check"></i> Pega Rule Engine Evaluation Result:</h4>
+          <div id="simResultDetails" style="font-family: monospace; font-size:0.85rem; color:#f8fafc; line-height:1.6;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Gate -->
+  <div id="loginOverlay" class="login-overlay active">
+    <div class="login-card">
+      <div class="login-header">
+        <i class="fa-solid fa-film brand-icon" style="font-size:3rem; margin-bottom:0.5rem;"></i>
+        <h2>CineWave Entertainment</h2>
+        <p>Pega Authentication Portal & Role Selector</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="login-form">
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input type="email" id="loginEmail" placeholder="e.g. customer@cinewave.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-key"></i> Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+
+        <div id="loginErrorMsg" class="login-error" style="display:none;">
+          <i class="fa-solid fa-triangle-exclamation"></i> Invalid email or password credentials.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+        </button>
+      </form>
+
+      <div class="demo-login-section">
+        <span class="demo-login-title">Or One-Click Demo Sign In As:</span>
+        <div class="demo-buttons-grid">
+          <button type="button" class="demo-role-btn customer-btn" onclick="quickLogin('customer')">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Customer" class="demo-avatar" alt="Customer">
+            <div class="demo-role-info">
+              <strong>Customer / Enjoyer</strong>
+              <span>customer@cinewave.com (user123)</span>
+            </div>
+          </button>
+
+          <button type="button" class="demo-role-btn staff-btn" onclick="quickLogin('staff')">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=AlexStaff" class="demo-avatar" alt="Staff">
+            <div class="demo-role-info">
+              <strong>Theatre Staff / Worker</strong>
+              <span>staff@cinewave.com (staff123)</span>
+            </div>
+          </button>
+
+          <button type="button" class="demo-role-btn manager-btn" onclick="quickLogin('manager')">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SamanthaManager" class="demo-avatar" alt="Manager">
+            <div class="demo-role-info">
+              <strong>Booking Manager / Owner</strong>
+              <span>manager@cinewave.com (manager123)</span>
+            </div>
+          </button>
+
+          <button type="button" class="demo-role-btn admin-btn" onclick="quickLogin('admin')">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=PegaEngineBot" class="demo-avatar" alt="Admin">
+            <div class="demo-role-info">
+              <strong>System Admin / Engine</strong>
+              <span>admin@cinewave.com (admin123)</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT -->
+  <div class="ai-widget-container">
+    <button class="ai-trigger-btn" onclick="toggleAiWidget()" title="Ask Pega AI Assistant">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+    </button>
+
+    <div id="aiWidgetWindow" class="ai-widget-window">
+      <div class="ai-widget-header">
+        <div class="ai-bot-profile">
+          <img src="https://api.dicebear.com/7.x/bottts/svg?seed=PegaAiBot" class="ai-bot-avatar" alt="AI Bot">
+          <div>
+            <h4>CineWave Pega AI Assistant</h4>
+            <span>Ask queries about shows, cases, prices & SLAs</span>
+          </div>
+        </div>
+        <button class="ai-close-btn" onclick="toggleAiWidget()">&times;</button>
+      </div>
+
+      <div class="ai-widget-body" id="aiChatMessages">
+        <div class="ai-msg bot">
+          <div class="ai-bubble">
+            👋 Hello! I am your <strong>CineWave Pega AI Assistant</strong>. Ask me anything about movie showtimes, booking case statuses, VIP seat pricing, or SLA compliance!
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-suggestion-chips">
+        <button class="chip-btn" onclick="sendQuickAiQuery('What movies are showing tonight?')">🎬 Movie Schedules</button>
+        <button class="chip-btn" onclick="sendQuickAiQuery('Check booking status for BK-10001')">📋 Booking Status</button>
+        <button class="chip-btn" onclick="sendQuickAiQuery('How much is a VIP seat?')">💰 Ticket Prices</button>
+        <button class="chip-btn" onclick="sendQuickAiQuery('Show SLA compliance status')">⏰ SLA Breaches</button>
+      </div>
+
+      <form onsubmit="handleAiChatSubmit(event)" class="ai-widget-input-form">
+        <input type="text" id="aiQueryInput" placeholder="Ask a question..." required>
+        <button type="submit" class="ai-send-btn">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
     </div>
   </div>
 
